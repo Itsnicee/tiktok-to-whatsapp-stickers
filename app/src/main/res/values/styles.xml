@@ -1,0 +1,61 @@
+<resources>
+    <style name="Widget" />
+    <style name="Widget.TikTokStickers" />
+    <style name="Widget.TikTokStickers.Button" />
+    <style name="TextAppearance" />
+    <style name="TextAppearance.TikTokStickers" />
+
+    <style name="Widget.TikTokStickers.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ui_accent</item>
+        <item name="android:textColor">@color/ui_on_accent</item>
+        <item name="cornerRadius">@dimen/card_corner_radius</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.TikTokStickers.Button.Tonal" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ui_accent_container</item>
+        <item name="android:textColor">@color/ui_on_accent_container</item>
+        <item name="cornerRadius">@dimen/card_corner_radius</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.TikTokStickers.Button.Outlined" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="strokeColor">@color/ui_outline</item>
+        <item name="strokeWidth">@dimen/navigation_outline_width</item>
+        <item name="cornerRadius">@dimen/card_corner_radius</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.TikTokStickers.Button.Icon" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:minWidth">@dimen/min_touch_target</item>
+        <item name="android:minHeight">@dimen/min_touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.TikTokStickers.Card">
+        <item name="android:background">@color/ui_surface_container</item>
+        <item name="android:padding">@dimen/space_3</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <style name="TextAppearance.TikTokStickers.Title">
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.TikTokStickers.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+</resources>

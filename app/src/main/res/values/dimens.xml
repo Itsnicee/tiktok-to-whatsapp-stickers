@@ -1,0 +1,13 @@
+<resources>
+    <dimen name="space_1">4dp</dimen>
+    <dimen name="space_2">8dp</dimen>
+    <dimen name="space_3">12dp</dimen>
+    <dimen name="space_4">16dp</dimen>
+    <dimen name="space_5">24dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="content_max_width">720dp</dimen>
+    <dimen name="card_corner_radius">20dp</dimen>
+    <dimen name="navigation_rail_width">76dp</dimen>
+    <dimen name="navigation_item_height">64dp</dimen>
+    <dimen name="navigation_outline_width">1dp</dimen>
+</resources>

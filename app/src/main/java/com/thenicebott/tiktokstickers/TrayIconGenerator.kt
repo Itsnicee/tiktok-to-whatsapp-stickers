@@ -1,11 +1,14 @@
 package com.thenicebott.tiktokstickers
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import java.io.File
 import java.io.FileOutputStream
+import android.net.Uri
+import com.aureusapps.android.webpandroid.decoder.WebPDecoder
 
 object TrayIconGenerator {
 
@@ -15,7 +18,18 @@ object TrayIconGenerator {
     fun generateFromWebp(stickerWebpFile: File, outputPngFile: File): File {
         val source = decodeFirstFrameAsBitmap(stickerWebpFile)
             ?: throw IllegalStateException("No se pudo leer el sticker para generar el tray icon")
+        return generateFromBitmap(source, outputPngFile)
+    }
 
+    /** Uses bundled libwebp so animated WebP trays also work below Android 9. */
+    fun generateFromWebp(context: Context, stickerWebpFile: File, outputPngFile: File): File {
+        val source = decodeFirstFrameWithLibwebp(context, stickerWebpFile)
+            ?: decodeFirstFrameAsBitmap(stickerWebpFile)
+            ?: throw IllegalStateException("No se pudo leer el sticker para generar el tray icon")
+        return generateFromBitmap(source, outputPngFile)
+    }
+
+    private fun generateFromBitmap(source: Bitmap, outputPngFile: File): File {
         val canvas = Bitmap.createBitmap(TRAY_SIZE, TRAY_SIZE, Bitmap.Config.ARGB_8888)
         val androidCanvas = Canvas(canvas)
         androidCanvas.drawColor(Color.TRANSPARENT)
@@ -49,5 +63,18 @@ object TrayIconGenerator {
 
     private fun decodeFirstFrameAsBitmap(file: File): Bitmap? {
         return BitmapFactory.decodeFile(file.absolutePath)
+    }
+
+    private fun decodeFirstFrameWithLibwebp(context: Context, file: File): Bitmap? {
+        val decoder = WebPDecoder(context)
+        return try {
+            decoder.setDataSource(Uri.fromFile(file))
+            decoder.decodeInfo()
+            decoder.decodeNextFrame().frame?.copy(Bitmap.Config.ARGB_8888, false)
+        } catch (_: Exception) {
+            null
+        } finally {
+            decoder.release()
+        }
     }
 }

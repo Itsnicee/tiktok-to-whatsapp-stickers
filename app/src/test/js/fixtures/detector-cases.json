@@ -1,0 +1,74 @@
+{
+  "messageChat": {
+    "images": [
+      {
+        "id": "valid-sticker",
+        "alt": "sticker",
+        "className": "StickerImage",
+        "parentClassName": "DivMessageContent",
+        "currentSrc": "https://p16-sign-va.tiktokcdn.com/tos-maliva-p-0068/animated.webp?x=1",
+        "src": "https://fallback.invalid/unused.webp"
+      },
+      {
+        "id": "valid-class-only",
+        "alt": "",
+        "className": "DivStickerImage",
+        "parentClassName": "DivMessageContent",
+        "currentSrc": "https://p16.tiktokcdn.com/still.webp",
+        "src": ""
+      },
+      {
+        "id": "avatar",
+        "alt": "sticker",
+        "className": "avatar",
+        "parentClassName": "DivMessageContent",
+        "currentSrc": "https://p16.tiktokcdn.com/avatar.webp",
+        "src": ""
+      },
+      {
+        "id": "ordinary-image",
+        "alt": "photo",
+        "className": "MessageImage",
+        "parentClassName": "DivMessageContent",
+        "currentSrc": "https://p16.tiktokcdn.com/photo.webp",
+        "src": ""
+      },
+      {
+        "id": "unsafe-scheme",
+        "alt": "sticker",
+        "className": "StickerImage",
+        "parentClassName": "DivMessageContent",
+        "currentSrc": "http://p16.tiktokcdn.com/not-secure.webp",
+        "src": ""
+      }
+    ],
+    "selectorMatches": {
+      "img[alt=\"sticker\" i]": ["valid-sticker", "avatar", "unsafe-scheme"],
+      "img[aria-label=\"sticker\" i]": [],
+      "[data-e2e=\"chat-message\"] img[alt=\"sticker\" i]": ["valid-sticker", "avatar", "unsafe-scheme"],
+      "[data-e2e=\"chat-msg-list\"] img[alt=\"sticker\" i]": [],
+      "[class*=\"MessageContent\"] img[class*=\"Sticker\"]": ["valid-sticker", "valid-class-only"],
+      "[class*=\"DivMessageContent\"] img[class*=\"Sticker\"]": ["valid-sticker", "valid-class-only"],
+      "[class*=\"StickerImage\"] img": ["valid-sticker"],
+      "img[class*=\"StickerImage\"]": ["valid-sticker"]
+    },
+    "expected": [
+      "https://p16-sign-va.tiktokcdn.com/tos-maliva-p-0068/animated.webp?x=1",
+      "https://p16.tiktokcdn.com/still.webp"
+    ]
+  },
+  "unknownDom": {
+    "images": [
+      {
+        "id": "unmarked-image",
+        "alt": "",
+        "className": "x12a3",
+        "parentClassName": "x99b1",
+        "currentSrc": "https://p16.tiktokcdn.com/unknown.webp",
+        "src": ""
+      }
+    ],
+    "selectorMatches": {},
+    "expected": []
+  }
+}

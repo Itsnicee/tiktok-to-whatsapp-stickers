@@ -10,7 +10,7 @@
     </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
@@ -26,6 +26,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ui.library.LibraryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.packs.PacksActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.packs.PackEditorActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
 
         <provider
             android:name=".StickerContentProvider"

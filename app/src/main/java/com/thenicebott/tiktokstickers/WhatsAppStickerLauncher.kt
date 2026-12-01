@@ -1,40 +1,56 @@
 package com.thenicebott.tiktokstickers
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
-import android.widget.Toast
+import android.content.pm.PackageManager
 
 object WhatsAppStickerLauncher {
-
     private const val ACTION_ENABLE_STICKER_PACK = "com.whatsapp.intent.action.ENABLE_STICKER_PACK"
     private const val EXTRA_STICKER_PACK_ID = "sticker_pack_id"
     private const val EXTRA_STICKER_PACK_AUTHORITY = "sticker_pack_authority"
     private const val EXTRA_STICKER_PACK_NAME = "sticker_pack_name"
+    private const val REQUEST_CODE = 200
+    private val targets = listOf(
+        "com.whatsapp" to "WhatsApp",
+        "com.whatsapp.w4b" to "WhatsApp Business"
+    )
 
-    fun addPackToWhatsApp(activity: android.app.Activity, pack: StickerPack) {
-        val authority = "${activity.packageName}.stickercontentprovider"
+    fun addPackToWhatsApp(activity: Activity, pack: StickerPack) {
+        val installed = targets.filter { (packageName, _) -> isInstalled(activity, packageName) }
+        when (installed.size) {
+            0 -> throw IllegalStateException("No se encontrÃ³ WhatsApp ni WhatsApp Business en este dispositivo.")
+            1 -> launch(activity, pack, installed.single().first)
+            else -> AlertDialog.Builder(activity)
+                .setTitle("AÃ±adir paquete")
+                .setItems(installed.map { it.second }.toTypedArray()) { _, index ->
+                    runCatching { launch(activity, pack, installed[index].first) }
+                        .onFailure { android.widget.Toast.makeText(activity, it.message, android.widget.Toast.LENGTH_LONG).show() }
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+    }
 
+    private fun isInstalled(activity: Activity, packageName: String): Boolean = try {
+        activity.packageManager.getPackageInfo(packageName, PackageManager.MATCH_DEFAULT_ONLY)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    private fun launch(activity: Activity, pack: StickerPack, packageName: String) {
         val intent = Intent(ACTION_ENABLE_STICKER_PACK).apply {
             putExtra(EXTRA_STICKER_PACK_ID, pack.identifier)
-            putExtra(EXTRA_STICKER_PACK_AUTHORITY, authority)
+            putExtra(EXTRA_STICKER_PACK_AUTHORITY, "${activity.packageName}.stickercontentprovider")
             putExtra(EXTRA_STICKER_PACK_NAME, pack.name)
+            setPackage(packageName)
         }
-
-        intent.setPackage("com.whatsapp")
         try {
-            activity.startActivityForResult(intent, 200)
-            return
-        } catch (e: ActivityNotFoundException) {
-            
-            intent.setPackage("com.whatsapp.w4b")
-            try {
-                activity.startActivityForResult(intent, 200)
-                return
-            } catch (e2: ActivityNotFoundException) {
-                
-                throw Exception("No se encontró WhatsApp ni WhatsApp Business en este dispositivo, o tu versión no soporta esta acción.")
-            }
+            activity.startActivityForResult(intent, REQUEST_CODE)
+        } catch (error: ActivityNotFoundException) {
+            throw IllegalStateException("La app seleccionada no admite agregar paquetes de stickers.", error)
         }
     }
 }

@@ -9,7 +9,9 @@ data class StickerPack(
     val publisher: String,
     val trayImageFile: String,
     val stickers: List<StickerInPack>,
-    val animatedStickerPack: Boolean
+    val animatedStickerPack: Boolean,
+    val imageDataVersion: Int = 1,
+    val exposedToWhatsApp: Boolean = true
 ) {
     fun toJson(): JSONObject {
         val json = JSONObject()
@@ -18,6 +20,8 @@ data class StickerPack(
         json.put("publisher", publisher)
         json.put("trayImageFile", trayImageFile)
         json.put("animatedStickerPack", animatedStickerPack)
+        json.put("imageDataVersion", imageDataVersion)
+        json.put("exposedToWhatsApp", exposedToWhatsApp)
         
         val stickersArray = JSONArray()
         for (sticker in stickers) {
@@ -61,7 +65,9 @@ data class StickerPack(
                 publisher = json.getString("publisher"),
                 trayImageFile = json.getString("trayImageFile"),
                 stickers = stickersList,
-                animatedStickerPack = json.getBoolean("animatedStickerPack")
+                animatedStickerPack = json.getBoolean("animatedStickerPack"),
+                imageDataVersion = json.optInt("imageDataVersion", 1).coerceAtLeast(1),
+                exposedToWhatsApp = json.optBoolean("exposedToWhatsApp", true)
             )
         }
     }

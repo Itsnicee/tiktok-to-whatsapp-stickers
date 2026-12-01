@@ -1,63 +1,49 @@
-// detect_stickers.js
-// Se inyecta en el WebView de TikTok vía evaluateJavascript() desde
-// MainActivity.kt. A diferencia de la versión Electron, aquí no hay
-// problema de "mundos" JS separados ni de Content Security Policy
-// bloqueando inyección, porque WebView.evaluateJavascript() corre el
-// código directamente en el contexto de la página sin pasar por un
-// <script> tag insertado en el HTML.
-//
-// La comunicación hacia Kotlin se hace vía el puente
-// @JavascriptInterface expuesto como "AndroidBridge" (ver MainActivity.kt).
-//
-// Misma señal de detección que en la versión Windows: TikTok marca cada
-// sticker de chat con alt="sticker" en el <img>, sin importar las clases
-// (que son hashes generados en build y cambian seguido).
-
+/* Manual, read-only scan of the currently rendered TikTok page. Returns a JSON
+ * string to evaluateJavascript's callback; it never reads message text or uses
+ * an Android JavaScript bridge. Candidate matching is deliberately narrow so
+ * profile pictures and ordinary chat images are not imported as stickers. */
 (function () {
-  if (window.__stickerGrabberInjected) {
-    // Ya inyectado; solo re-ejecuta el escaneo por si el bridge lo pide de nuevo.
-    return window.__scanForStickers();
-  }
-  window.__stickerGrabberInjected = true;
-
-  const STICKER_ALT_VALUES = ['sticker'];
-  const EXCLUDE_HINTS = ['avatar', 'profile', 'emoji-picker'];
-
-  const SELECTOR_CANDIDATES = [
-    'img[alt="sticker"]',
-    '[data-e2e="chat-message"] img',
-    '[data-e2e="chat-msg-list"] img',
-    '.message-sticker img',
-    '[class*="DivMessageContent"] img',
-    '[class*="MessageContent"] img',
+  const selectors = [
+    'img[alt="sticker" i]',
+    'img[aria-label="sticker" i]',
+    '[data-e2e="chat-message"] img[alt="sticker" i]',
+    '[data-e2e="chat-msg-list"] img[alt="sticker" i]',
+    '[class*="MessageContent"] img[class*="Sticker"]',
+    '[class*="DivMessageContent"] img[class*="Sticker"]',
     '[class*="StickerImage"] img',
     'img[class*="StickerImage"]'
   ];
+  // Exclude known non-message media. Avoid a generic "icon" match: TikTok's
+  // sticker assets may include that word in a component/class name.
+  const excluded = /avatar|profile|emoji(?:[-_ ]?picker)?|reaction/i;
 
-  function isLikelyAvatar(img) {
-    if (STICKER_ALT_VALUES.includes((img.alt || '').toLowerCase())) {
-      return false;
+  function candidateUrl(img) {
+    if (!(img instanceof HTMLImageElement)) return null;
+    const hint = `${img.alt || ''} ${img.getAttribute('aria-label') || ''} ` +
+      `${img.getAttribute('class') || ''} ${img.parentElement?.getAttribute?.('class') || ''}`;
+    const stickerMarked = (img.alt || '').toLowerCase() === 'sticker' ||
+      (img.getAttribute('aria-label') || '').toLowerCase() === 'sticker' ||
+      /sticker/i.test(hint);
+    if (!stickerMarked || excluded.test(hint)) return null;
+    const raw = img.currentSrc || img.src;
+    if (!raw) return null;
+    try {
+      const url = new URL(raw, location.href);
+      if (url.protocol !== 'https:') return null;
+      return url.href;
+    } catch (_) {
+      return null;
     }
-    const haystack = `${img.className} ${img.alt || ''} ${img.closest('[class]')?.className || ''}`.toLowerCase();
-    return EXCLUDE_HINTS.some((hint) => haystack.includes(hint));
   }
 
-  function findStickerImages(root = document.body) {
-    const found = new Set();
-    for (const selector of SELECTOR_CANDIDATES) {
-      root.querySelectorAll?.(selector)?.forEach((img) => found.add(img));
-    }
-    return [...found].filter((img) => !isLikelyAvatar(img));
+  const urls = new Set();
+  for (const selector of selectors) {
+    document.querySelectorAll(selector).forEach((img) => {
+      const url = candidateUrl(img);
+      if (url) urls.add(url);
+    });
   }
-
-  // Expuesta en window para que MainActivity.kt pueda volver a llamarla
-  // en cada click de "Escanear Conversación" sin reinyectar todo el script.
-  window.__scanForStickers = function () {
-    const images = findStickerImages();
-    const urls = [...new Set(images.map((img) => img.src))];
-    AndroidBridge.onStickersFound(JSON.stringify(urls));
-    return urls.length;
-  };
-
-  window.__scanForStickers();
-})();
+  // evaluateJavascript wraps its return value as a JS string. Native code
+  // parses that string and validates every URL again before use.
+  return JSON.stringify(Array.from(urls).slice(0, 300));
+})()
