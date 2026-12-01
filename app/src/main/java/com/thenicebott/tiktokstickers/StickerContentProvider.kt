@@ -79,18 +79,20 @@ class StickerContentProvider : ContentProvider() {
             METADATA_CODE_FOR_SINGLE_PACK -> {
                 val identifier = uri.lastPathSegment
                 val pack = identifier?.let { StickerPackRepository.getPackByIdentifier(it) }
-                if (pack != null) getAllPacksInfoCursor(listOf(pack)) else MatrixCursor(arrayOf())
+                if (pack != null && pack.exposedToWhatsApp) getAllPacksInfoCursor(listOf(pack)) else MatrixCursor(arrayOf())
             }
             STICKERS_CODE -> {
                 val identifier = uri.lastPathSegment
                 val pack = identifier?.let { StickerPackRepository.getPackByIdentifier(it) }
-                if (pack != null) getStickersCursor(pack) else MatrixCursor(arrayOf())
+                if (pack != null && pack.exposedToWhatsApp) getStickersCursor(pack) else MatrixCursor(arrayOf())
             }
             else -> throw IllegalArgumentException("Unknown URI: $uri")
         }
     }
 
-    private fun getAllPacksInfoCursor(packs: List<StickerPack> = StickerPackRepository.getAllPacks()): Cursor {
+    private fun getAllPacksInfoCursor(
+        packs: List<StickerPack> = StickerPackRepository.getAllPacks().filter { it.exposedToWhatsApp }.take(10)
+    ): Cursor {
         val columns = arrayOf(
             STICKER_PACK_IDENTIFIER_IN_QUERY,
             STICKER_PACK_NAME_IN_QUERY,
@@ -107,9 +109,9 @@ class StickerContentProvider : ContentProvider() {
             ANIMATED_STICKER_PACK
         )
         val cursor = MatrixCursor(columns)
-        packs.forEach { pack ->
+        packs.take(10).forEach { pack ->
             cursor.addRow(
-                arrayOf(
+                arrayOf<Any?>(
                     pack.identifier,
                     pack.name,
                     pack.publisher,
@@ -120,8 +122,8 @@ class StickerContentProvider : ContentProvider() {
                     "", 
                     "", 
                     "", 
-                    "1", 
-                    1, 
+                    pack.imageDataVersion.toString(),
+                    0,
                     if (pack.animatedStickerPack) 1 else 0
                 )
             )
@@ -138,22 +140,32 @@ class StickerContentProvider : ContentProvider() {
     }
 
     override fun openAssetFile(uri: Uri, mode: String): AssetFileDescriptor {
-        android.util.Log.d("TikTokStickers", "WhatsApp solicita archivo: $uri")
-        
-        val segments = uri.pathSegments
-        if (segments.size < 3) {
-            throw FileNotFoundException("URI con formato inesperado: $uri")
+        if (mode != "r" || MATCHER.match(uri) != STICKERS_ASSET_CODE) {
+            throw FileNotFoundException("URI o modo de acceso no permitido")
         }
-        val identifier = segments[segments.size - 2]
-        val fileName = segments.last()
+        val segments = uri.pathSegments
+        if (segments.size != 3 || segments[0] != STICKERS_ASSET) {
+            throw FileNotFoundException("URI con formato inesperado")
+        }
+        val identifier = segments[1]
+        val fileName = segments[2]
+        if (!StickerPackRepository.isSafeAssetName(fileName)) {
+            throw FileNotFoundException("Nombre de activo no permitido")
+        }
 
         val pack = StickerPackRepository.getPackByIdentifier(identifier)
             ?: throw FileNotFoundException("No hay sticker pack activo con identifier: $identifier")
+        if (!pack.exposedToWhatsApp) throw FileNotFoundException("El paquete no está expuesto a WhatsApp")
 
-        val dir = StickerPackRepository.getStickerPackDir(context!!, identifier)
-        val file = File(dir, fileName)
+        if (fileName != pack.trayImageFile && pack.stickers.none { it.imageFileName == fileName }) {
+            throw FileNotFoundException("El activo no pertenece al paquete")
+        }
 
-        if (!file.exists()) {
+        val dir = StickerPackRepository.getStickerPackDir(context!!, identifier).canonicalFile
+        val file = File(dir, fileName).canonicalFile
+        if (file.parentFile != dir) throw FileNotFoundException("Ruta fuera del paquete")
+
+        if (!file.isFile || !file.exists()) {
             throw FileNotFoundException("WhatsApp pidió un archivo que no existe: $fileName")
         }
 
@@ -167,7 +179,11 @@ class StickerContentProvider : ContentProvider() {
         STICKERS_CODE -> "vnd.android.cursor.dir/vnd.${context!!.packageName}.$STICKERS"
         STICKERS_ASSET_CODE -> {
             val fileName = uri.lastPathSegment ?: return "application/octet-stream"
-            if (fileName.endsWith(".png")) "image/png" else "image/webp"
+            when {
+                fileName.endsWith(".png", ignoreCase = true) -> "image/png"
+                fileName.endsWith(".webp", ignoreCase = true) -> "image/webp"
+                else -> "application/octet-stream"
+            }
         }
         else -> null
     }

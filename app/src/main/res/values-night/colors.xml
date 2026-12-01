@@ -1,0 +1,16 @@
+<resources>
+    <color name="ui_accent">#C4B8FF</color>
+    <color name="ui_on_accent">#302260</color>
+    <color name="ui_accent_container">#493C74</color>
+    <color name="ui_on_accent_container">#E8DEFF</color>
+    <color name="ui_background">#121116</color>
+    <color name="ui_surface">#1C1A20</color>
+    <color name="ui_surface_container">#29262F</color>
+    <color name="ui_on_surface">#E6E1E9</color>
+    <color name="ui_on_surface_variant">#CBC5D0</color>
+    <color name="ui_outline">#938E99</color>
+    <color name="ui_error">#FFB4AB</color>
+    <color name="ui_success">#81C995</color>
+    <color name="ui_sticker_checker_light">#25232A</color>
+    <color name="ui_sticker_checker_dark">#33303A</color>
+</resources>

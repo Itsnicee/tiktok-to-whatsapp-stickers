@@ -1,7 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.TikTokStickers" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/tiktok_red</item>
-        <item name="colorPrimaryDark">@color/black</item>
+        <item name="colorPrimary">@color/ui_accent</item>
+        <item name="colorOnPrimary">@color/ui_on_accent</item>
+        <item name="colorPrimaryContainer">@color/ui_accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/ui_on_accent_container</item>
+        <item name="colorSecondary">@color/ui_accent</item>
+        <item name="colorOnSecondary">@color/ui_on_accent</item>
+        <item name="colorSecondaryContainer">@color/ui_accent_container</item>
+        <item name="colorOnSecondaryContainer">@color/ui_on_accent_container</item>
+        <item name="colorTertiary">@color/ui_accent</item>
+        <item name="colorOnTertiary">@color/ui_on_accent</item>
+        <item name="colorSurface">@color/ui_surface</item>
+        <item name="colorSurfaceVariant">@color/ui_surface_container</item>
+        <item name="colorOnSurface">@color/ui_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/ui_on_surface_variant</item>
+        <item name="colorOutline">@color/ui_outline</item>
+        <item name="colorError">@color/ui_error</item>
+        <item name="android:colorBackground">@color/ui_background</item>
+        <item name="android:statusBarColor">@color/ui_background</item>
+        <item name="android:navigationBarColor">@color/ui_background</item>
+        <item name="colorPrimaryDark">@color/ui_background</item>
     </style>
 </resources>

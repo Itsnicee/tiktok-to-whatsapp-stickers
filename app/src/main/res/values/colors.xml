@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Legacy resources retained for existing artwork while screens migrate. -->
     <color name="tiktok_red">#FE2C55</color>
     <color name="black">#000000</color>
     <color name="panel_bg">#1A1C28</color>
@@ -8,4 +9,20 @@
     <color name="button_active">#25D366</color> 
     <color name="selection_overlay">#80000000</color>
     <color name="selected_border">#25D366</color>
+
+    <!-- Shared Material 3 product palette (light theme). -->
+    <color name="ui_accent">#625BCE</color>
+    <color name="ui_on_accent">#FFFFFF</color>
+    <color name="ui_accent_container">#E7E2FF</color>
+    <color name="ui_on_accent_container">#211A58</color>
+    <color name="ui_background">#F7F6FA</color>
+    <color name="ui_surface">#FFFFFF</color>
+    <color name="ui_surface_container">#F0EEF5</color>
+    <color name="ui_on_surface">#1C1B20</color>
+    <color name="ui_on_surface_variant">#625F6B</color>
+    <color name="ui_outline">#797681</color>
+    <color name="ui_error">#B3261E</color>
+    <color name="ui_success">#2E6B50</color>
+    <color name="ui_sticker_checker_light">#F0EEF4</color>
+    <color name="ui_sticker_checker_dark">#DDD9E4</color>
 </resources>

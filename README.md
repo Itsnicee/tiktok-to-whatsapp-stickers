@@ -15,6 +15,11 @@ Una aplicación nativa para Android que permite descargar stickers desde TikTok 
 
 </div>
 
+## Local implementation notes
+
+The current implementation adds a private sticker library with deduplication, WebP file import, guided package creation, and lossless splitting of large selections. TikTok WebView behavior and sticker export were exercised on an Android tablet; see the [usage guide](docs/USER_GUIDE.md), [architecture notes](docs/ARCHITECTURE.md), [WebView diagnosis](docs/WEBVIEW_DIAGNOSIS.md), and [validation record](docs/VALIDATION.md).
+
+Local builds require JDK 21 and the Android SDK. Build and test commands are documented in docs/VALIDATION.md.
 ---
 
 ## 📸 Demo
